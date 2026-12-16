@@ -1,0 +1,54 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: societyhub
+  profiles:
+    active: dev
+
+  # H2 for dev (no install needed), MySQL for prod
+  datasource:
+    url: jdbc:h2:mem:societyhub;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+
+# JWT Config
+app:
+  jwt:
+    secret: societyhub-secret-key-which-should-be-very-long-for-hs256-signing-algorithm-2024
+    expiration-ms: 86400000  # 24 hours
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:3000,http://localhost:4173,https://societyhub-frontend.onrender.com
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+logging:
+  level:
+    com.societyhub: INFO
+    org.springframework.security: INFO

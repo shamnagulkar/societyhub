@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  # MySQL database
+  db:
+    image: mysql:8.0
+    container_name: societyhub-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: societyhub
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: societyhub
+      MYSQL_PASSWORD: societyhubpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - societyhub-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: societyhub-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:mysql://db:3306/societyhub
+      DATABASE_USERNAME: societyhub
+      DATABASE_PASSWORD: societyhubpass
+      JWT_SECRET: societyhub-production-secret-key-please-change-this-to-something-very-long-and-secure-2024
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost
+    ports:
+      - "8080:8080"
+    networks:
+      - societyhub-net
+
+  # React frontend (served via nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: societyhub-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - societyhub-net
+
+volumes:
+  mysql_data:
+
+networks:
+  societyhub-net:
+    driver: bridge
