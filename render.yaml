@@ -21,7 +21,6 @@ services:
     name: societyhub-web
     runtime: static
     plan: free
-    region: oregon
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     autoDeploy: true
