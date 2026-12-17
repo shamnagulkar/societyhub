@@ -1,5 +1,5 @@
+
 services:
-  # ----- Backend (API + demo data) -----
   - type: web
     name: societyhub-api
     runtime: docker
@@ -12,12 +12,11 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: deploy
-      - key: CORS_ORIGINS
+      - key: APP_CORS_ALLOWED_ORIGINS
         value: https://societyhub-web.onrender.com
       - key: JWT_SECRET
         generateValue: true
 
-  # ----- Frontend (static, always-on) -----
   - type: web
     name: societyhub-web
     runtime: static
@@ -26,7 +25,7 @@ services:
     autoDeploy: true
     envVars:
       - key: VITE_API_URL
-        value: https://societyhub-api.onrender.com/api
+        value: https://societyhub-api-eya4.onrender.com/api
     routes:
       - type: rewrite
         source: /*
