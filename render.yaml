@@ -4,6 +4,7 @@ services:
     name: societyhub-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
     plan: free
     region: oregon
     healthCheckPath: /api/v3/api-docs
